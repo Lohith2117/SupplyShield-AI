@@ -1,7 +1,7 @@
 # Spoilage-Risk Model Card (`v0.1` Synthetic Baseline)
 
 ## Overview
-- **Purpose:** Estimate *relative quality-degradation risk* (`0–100`) and approximate remaining handling window for perishable shipments (tomatoes, potatoes, leafy greens).
+- **Purpose:** Estimate *relative quality-degradation risk* (`0–100`) and approximate remaining handling window for perishable shipments (tomatoes, potatoes, leafy greens, onions, mangoes, dairy).
 - **Models Compared:** Standardized `Ridge` linear baseline vs `XGBRegressor`.
 - **Fallback:** Transparent `heuristic-v0.1` scorer runs automatically when no `.joblib` artifact is present.
 

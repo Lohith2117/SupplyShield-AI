@@ -1,7 +1,7 @@
 # `ml` — Spoilage-Risk Prediction Baseline
 
 Implemented **Stage 6**:
-- `schema.py` — Feature schema & tomato / potato / leafy greens profiles
+- `schema.py` — Feature schema & tomato / potato / leafy greens profiles / onion / mango / dairy profiles
 - `heuristic.py` — Transparent explainable baseline & fallback scorer
 - `dataset_generator.py` — Seeded synthetic data generator (`n=2400`, `seed=42`)
 - `train.py` — Compares `Ridge` vs `XGBRegressor`, persists `.joblib` + metrics JSON under `ml/artifacts/`

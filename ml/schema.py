@@ -60,6 +60,37 @@ PRODUCT_PROFILES: dict[str, ProductRiskProfile] = {
         shelf_life_hours=72.0,
         heat_sensitivity=1.45,
     ),
+    "onion": ProductRiskProfile(
+        name="Onion",
+        code=3,
+        temp_min_c=0.0,
+        temp_max_c=5.0,
+        humidity_min_pct=65.0,
+        humidity_max_pct=70.0,
+        shelf_life_hours=4320.0,
+        heat_sensitivity=0.25,
+    ),
+    "mango": ProductRiskProfile(
+        name="Mango",
+        code=4,
+        temp_min_c=10.0,
+        temp_max_c=13.0,
+        humidity_min_pct=90.0,
+        humidity_max_pct=95.0,
+        shelf_life_hours=336.0,
+        heat_sensitivity=0.95,
+    ),
+    "dairy": ProductRiskProfile(
+        name="Dairy",
+        code=5,
+        temp_min_c=0.0,
+        temp_max_c=4.0,
+        humidity_min_pct=85.0,
+        humidity_max_pct=95.0,
+        shelf_life_hours=168.0,
+        heat_sensitivity=1.60,
+    ),
+
 }
 
 GRADE_SCORES: dict[str, float] = {"A": 1.0, "B": 0.78, "C": 0.55}
