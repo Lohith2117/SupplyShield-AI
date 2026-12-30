@@ -1,9 +1,10 @@
 """Tests for spoilage ML training, evaluation metrics, and safe inference fallback."""
-
 from pathlib import Path
 
+import numpy as np
 import pytest
 
+import ml.train as train_module
 from ml.predictor import predict_spoilage_risk
 from ml.train import train_and_evaluate
 
@@ -80,3 +81,30 @@ def test_predict_missing_features() -> None:
     for feature_name in expected_missing:
         assert feature_name in error_message
 
+def test_catboost_marked_unavailable_when_missing(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(train_module, "CatBoostRegressor", None)
+    report = train_and_evaluate(n_samples=400, seed=42, output_dir=tmp_path)
+    assert report["models"]["catboost_regressor"] == {"available": False}
+    assert "fit_runtime_seconds" in report["models"]["ridge_baseline"]
+    assert "fit_runtime_seconds" in report["models"]["xgboost_regressor"]
+
+
+def test_catboost_comparison_with_fake_estimator(tmp_path: Path, monkeypatch) -> None:
+    class FakeCatBoost:
+        def __init__(self, **kwargs) -> None:
+            self.kwargs = kwargs
+
+        def fit(self, X, y):
+            self.mean_ = float(np.mean(y))
+            return self
+
+        def predict(self, X):
+            return np.full(len(X), self.mean_)
+
+    monkeypatch.setattr(train_module, "CatBoostRegressor", FakeCatBoost)
+    report = train_and_evaluate(n_samples=400, seed=42, output_dir=tmp_path)
+    catboost = report["models"]["catboost_regressor"]
+    assert catboost["available"] is True
+    assert "rmse" in catboost
+    assert "fit_runtime_seconds" in catboost
+    assert report["selected_model"] in {"xgb-synthetic-v0.1", "ridge-synthetic-v0.1"}

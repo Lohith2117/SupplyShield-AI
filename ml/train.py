@@ -1,6 +1,7 @@
-"""Training and evaluation pipeline comparing Ridge baseline vs XGBoost regressor."""
+"""Training and evaluation pipeline comparing Ridge, XGBoost, and optional CatBoost."""
 
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBRegressor
+
+try:
+    from catboost import CatBoostRegressor
+except ImportError:  # optional comparison model
+    CatBoostRegressor = None  # type: ignore[assignment,misc]
 
 from ml.dataset_generator import generate_synthetic_spoilage_dataset
 from ml.schema import FEATURE_NAMES
@@ -58,8 +64,11 @@ def train_and_evaluate(
     )
 
     ridge_model = make_pipeline(StandardScaler(), Ridge(alpha=1.0))
+    ridge_start = time.perf_counter()
     ridge_model.fit(X_train, y_train)
+    ridge_runtime = round(time.perf_counter() - ridge_start, 4)
     ridge_metrics = _evaluate_predictions(y_test, ridge_model.predict(X_test), cls_test)
+    ridge_metrics["fit_runtime_seconds"] = ridge_runtime
 
     xgb_model = XGBRegressor(
         n_estimators=160,
@@ -70,8 +79,30 @@ def train_and_evaluate(
         random_state=seed,
         n_jobs=2,
     )
+    xgb_start = time.perf_counter()
     xgb_model.fit(X_train, y_train)
+    xgb_runtime = round(time.perf_counter() - xgb_start, 4)
     xgb_metrics = _evaluate_predictions(y_test, xgb_model.predict(X_test), cls_test)
+    xgb_metrics["fit_runtime_seconds"] = xgb_runtime
+    if CatBoostRegressor is None:
+        catboost_metrics: dict[str, Any] = {"available": False}
+    else:
+        catboost_model = CatBoostRegressor(
+            iterations=160,
+            depth=4,
+            learning_rate=0.06,
+            random_seed=seed,
+            verbose=False,
+            allow_writing_files=False,
+        )
+        catboost_start = time.perf_counter()
+        catboost_model.fit(X_train, y_train)
+        catboost_runtime = round(time.perf_counter() - catboost_start, 4)
+        catboost_metrics = _evaluate_predictions(
+            y_test, catboost_model.predict(X_test), cls_test
+        )
+        catboost_metrics["available"] = True
+        catboost_metrics["fit_runtime_seconds"] = catboost_runtime
 
     use_xgb = xgb_metrics["rmse"] <= ridge_metrics["rmse"]
     winner_name = "xgb-synthetic-v0.1" if use_xgb else "ridge-synthetic-v0.1"
@@ -102,6 +133,7 @@ def train_and_evaluate(
         "models": {
             "ridge_baseline": ridge_metrics,
             "xgboost_regressor": xgb_metrics,
+            "catboost_regressor": catboost_metrics,
         },
         "disclaimer": (
             "Metrics reflect fit to the synthetic/literature-informed dataset ONLY. "

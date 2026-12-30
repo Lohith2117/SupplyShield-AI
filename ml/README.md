@@ -4,7 +4,7 @@ Implemented **Stage 6**:
 - `schema.py` — Feature schema & tomato / potato / leafy greens profiles / onion / mango / dairy profiles
 - `heuristic.py` — Transparent explainable baseline & fallback scorer
 - `dataset_generator.py` — Seeded synthetic data generator (`n=2400`, `seed=42`)
-- `train.py` — Compares `Ridge` vs `XGBRegressor`, persists `.joblib` + metrics JSON under `ml/artifacts/`
+- `train.py` — Compares `Ridge` vs `XGBRegressor` (selected model unchanged), plus optional `CatBoostRegressor` comparison (RMSE + fit runtime) when `catboost` is installed; marked unavailable otherwise. Persists `.joblib` + metrics JSON under `ml/artifacts/`
 - `predictor.py` — Loads trained artifact or falls back safely to `heuristic-v0.1`
 
 See [docs/ML_MODEL_CARD.md](../docs/ML_MODEL_CARD.md) for synthetic benchmark metrics and caveats.
